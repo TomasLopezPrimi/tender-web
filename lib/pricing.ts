@@ -89,6 +89,8 @@ export function hydrateProduct(
     name: v.medida,
     price: v.precio_unitario,
     link_pago: v.link_pago ?? null,
+    largo_mm: v.largo_mm,
+    ancho_mm: v.ancho_mm,
   }));
 
   const displayPrices = sizes.map((s) =>

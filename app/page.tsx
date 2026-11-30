@@ -70,7 +70,9 @@ export default function HomePage() {
       <JsonLd data={websiteSchema} />
       <JsonLd data={faqPageSchema} />
       <main>
-        <HeroSlider />
+        <div className="relative isolate">
+          <HeroSlider />
+        </div>
         <ProductsSection />
         <HistorySection />
         <SpacesSection />

@@ -11,7 +11,9 @@ export function useWhatsAppChat() {
 
   useEffect(() => {
     const buttonTimer = setTimeout(() => setShowButton(true), 2000)
-    autoOpenTimer.current = setTimeout(() => setIsChatOpen(true), 10000)
+    autoOpenTimer.current = setTimeout(() => {
+      if (window.matchMedia("(min-width: 768px)").matches) setIsChatOpen(true)
+    }, 10000)
 
     return () => {
       clearTimeout(buttonTimer)
