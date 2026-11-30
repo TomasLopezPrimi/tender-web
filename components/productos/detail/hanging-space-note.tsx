@@ -11,7 +11,7 @@ export default function HangingSpaceNote({ sku, selectedSize }: HangingSpaceNote
   const hangingSpace = selectedSize ? calcHangingSpace(sku, selectedSize.name) : null;
 
   return (
-    <div className="min-h-[100px] mb-8">
+    <div className="lg:min-h-[100px] mb-8">
       {hangingSpace && (
         <div className="bg-gradient-to-r from-(--tender-gray-bg) to-transparent p-5 rounded-2xl border border-gray-100 flex items-center gap-5 animate-in fade-in zoom-in duration-300">
           <div className="bg-white p-3 rounded-xl text-(--tender-cyan) shadow-sm border border-gray-50"><Ruler size={24} /></div>

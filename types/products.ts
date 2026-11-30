@@ -12,6 +12,8 @@ export interface ProductSize {
   name: string;
   price: number;
   link_pago?: string | null;
+  largo_mm?: number | null;
+  ancho_mm?: number | null;
 }
 
 export interface ProductFeature {
@@ -55,6 +57,8 @@ export interface BackendVariant {
   medida: string;
   precio_unitario: number;
   link_pago?: string | null;
+  largo_mm?: number | null;
+  ancho_mm?: number | null;
 }
 
 export interface BackendProductVariants {
