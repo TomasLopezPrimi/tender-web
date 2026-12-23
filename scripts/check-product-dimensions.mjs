@@ -7,7 +7,7 @@ import {
   resolveLength,
   resolveOption,
   resolveSize,
-  selectionForSku,
+  getSizeKeys,
 } from '../lib/product-dimensions.ts';
 
 const size = (name, largo_mm, ancho_mm, price = 100, link_pago = `pay-${name}`) =>
@@ -53,8 +53,8 @@ assert.equal(resolveSize(irregular, 2000, 999), null);
 
 const sameName = [size('Medida', null, null, 111), size('Medida', null, null, 222)];
 assert.equal(resolveOption(sameName, 1), sameName[1], 'fallback resolves duplicate label by source index');
-assert.equal(selectionForSku({ sku: 'A', size: exact }, 'B'), null);
-assert.equal(selectionForSku({ sku: 'A', size: exact }, 'A'), exact);
+assert.deepEqual(getSizeKeys(sameName), [null, null], 'no ambiguous links');
+assert.deepEqual(getSizeKeys(irregular), ['2000x1000', '1000x500', '2000x1500']);
 
 const defaultOptions = [
   size('1100x700', 1100, 700),
@@ -69,10 +69,6 @@ assert.equal(getDefaultProductSize(missingDimensions), missingDimensions[0], 'le
 const ambiguousDimensions = [size('dup1', 700, 600), size('dup2', 700, 600)];
 assert.equal(getDefaultProductSize(ambiguousDimensions), ambiguousDimensions[0], 'ambiguous dimensions use first actual variant');
 
-const defaultSkuA = getDefaultProductSize(defaultOptions);
-const defaultSkuB = getDefaultProductSize([size('other-default', 900, 600)]);
-assert.equal(selectionForSku({ sku: 'A', size: defaultSkuA }, 'B', defaultSkuB), defaultSkuB, 'SKU change selects new product default');
-assert.equal(selectionForSku({ sku: 'A', size: exact }, 'A', defaultSkuA), exact, 'explicit selection survives rerender');
-assert.equal(selectionForSku({ sku: 'A', size: null }, 'A', defaultSkuA), null, 'manual invalidation is not reset to default');
-assert.equal(selectionForSku({ sku: 'A', size: exact }, 'B', defaultSkuB), defaultSkuB, 'stale previous SKU selection is never shown');
+assert.deepEqual(getSizeKeys(missingDimensions), ['first', 'second']);
+assert.deepEqual(getSizeKeys(ambiguousDimensions), ['dup1', 'dup2']);
 console.log('Product dimension checks passed.');

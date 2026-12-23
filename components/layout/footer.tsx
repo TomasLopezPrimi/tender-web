@@ -32,13 +32,13 @@ export default function Footer() {
                 <MapPin size={16} className="mt-0.5 flex-shrink-0 text-[var(--tender-cyan)]" aria-hidden="true" />
                 <span>Av. San Martín 2513 (Florida, Vicente López)</span>
               </div>
-              <a
+              {/* <a
                 href="mailto:ventas@tender.com.ar"
                 className="flex items-start gap-3 text-sm text-white/80 hover:text-white transition-colors"
               >
                 <Mail size={16} className="mt-0.5 flex-shrink-0 text-[var(--tender-cyan)]" aria-hidden="true" />
                 <span>ventas@tender.com.ar</span>
-              </a>
+              </a> */}
             </div>
 
             <div className="mt-6 flex gap-3">

@@ -21,6 +21,8 @@ https://tender.com.ar
 - Inicio y marca: https://tender.com.ar/
 - Tipos de tenders y criterios de elección: https://tender.com.ar/productos
 - Modelos, precios y compra: https://tender.com.ar/tienda
+- Catálogo por medida con foto, precio general en ARS y enlace de compra (TSV): https://tender.com.ar/productos.tsv
+- El precio del catálogo incluye IVA. La ficha indica por separado si hay descuento por transferencia.
 - Guía para elegir un tender: https://tender.com.ar/como-elegir-un-tender
 - Instalación, reparación y asesoramiento: https://tender.com.ar/servicio-tecnico
 
