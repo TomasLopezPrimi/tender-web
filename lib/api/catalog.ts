@@ -61,7 +61,7 @@ export async function fetchVariants(
 
 export async function getHydratedProducts(
   metadataList: ProductMetadata[]
-): Promise<{ products: Product[]; pricingConfig: PricingConfig }> {
+) {
   const skus = metadataList.map((p) => p.sku);
 
   const [variantsData, pricingConfig] = await Promise.all([
@@ -79,5 +79,5 @@ export async function getHydratedProducts(
       hydrateProduct(meta, variantsByProduct.get(meta.sku)!, pricingConfig)
     );
 
-  return { products, pricingConfig };
+  return { products, pricingConfig, pricingAvailable: pricingConfig !== DEFAULT_PRICING_CONFIG };
 }

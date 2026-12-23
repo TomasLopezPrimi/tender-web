@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
 import Image from 'next/image';
-import { PricingConfig, ProductSize, Product } from '@/types/products';
+import { PricingConfig, Product } from '@/types/products';
 import PromoLabel from '@/components/ui/promo-label';
 import { getGlobalDiscountLabel, shouldShowGlobalDiscountLabel } from '@/lib/pricing';
 import ProductGallery from './detail/product-gallery';
@@ -10,20 +9,17 @@ import SizeSelector from './detail/size-selector';
 import PriceBlock from './detail/price-block';
 import HangingSpaceNote from './detail/hanging-space-note';
 import AddToCartButton from './detail/add-to-cart-button';
-import { getDefaultProductSize, selectionForSku } from '@/lib/product-dimensions';
+import { useProductSize } from '@/hooks/use-product-size';
 
 interface ProductClientPageProps {
   product: Product;
-  sku: string;
+  initialSizeIndex: number;
   pricingConfig: PricingConfig;
   interestFreeInstallments: number | null;
 }
 
-export default function ProductClientPage({ product, sku, pricingConfig, interestFreeInstallments }: ProductClientPageProps) {
-  const defaultSize = getDefaultProductSize(product.sizes);
-  const [selection, setSelection] = useState<{ sku: string; size: ProductSize | null }>(() => ({ sku, size: defaultSize }));
-  const selectedSize = selectionForSku(selection, sku, defaultSize);
-  const setSelectedSize = (size: ProductSize | null) => setSelection({ sku, size });
+export default function ProductClientPage({ product, initialSizeIndex, pricingConfig, interestFreeInstallments }: ProductClientPageProps) {
+  const { selectedSize, changeSize } = useProductSize(product.sizes, initialSizeIndex);
 
   const globalLabel = getGlobalDiscountLabel(pricingConfig);
   const showGlobalLabel = shouldShowGlobalDiscountLabel(pricingConfig);
@@ -47,7 +43,7 @@ export default function ProductClientPage({ product, sku, pricingConfig, interes
           <p className="order-7 lg:order-none text-(--tender-text-dark) leading-relaxed text-sm mb-6 border-l-2 border-(--tender-cyan)/20 pl-4 italic">{product.description}</p>
 
           <div className="order-3 lg:order-none">
-            <SizeSelector key={sku} sizes={product.sizes} selectedSize={selectedSize} onChange={setSelectedSize} />
+            <SizeSelector sizes={product.sizes} selectedSize={selectedSize} onChange={changeSize} />
           </div>
 
           <div className="order-2 lg:order-none">
@@ -63,7 +59,7 @@ export default function ProductClientPage({ product, sku, pricingConfig, interes
           </p>}
 
           <div className="order-5 lg:order-none">
-            <HangingSpaceNote sku={sku} selectedSize={selectedSize} />
+            <HangingSpaceNote sku={product.sku} selectedSize={selectedSize} />
           </div>
 
           <div className="order-4 lg:order-none mb-6 lg:mb-0">

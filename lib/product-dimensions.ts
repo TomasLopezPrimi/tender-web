@@ -55,10 +55,11 @@ export function getDefaultProductSize(sizes: ProductSize[]) {
   return resolveSize(sizes, length, width);
 }
 
-export function selectionForSku(
-  selection: { sku: string; size: ProductSize | null },
-  sku: string,
-  defaultSize: ProductSize | null = null,
-) {
-  return selection.sku === sku ? selection.size : defaultSize;
+export function getSizeKeys(sizes: ProductSize[]) {
+  if (getDimensionOptions(sizes).valid) {
+    return sizes.map((size) => `${size.largo_mm}x${size.ancho_mm}`);
+  }
+  // Sin dimensiones, solo una etiqueta inequívoca puede identificar la variante.
+  const names = sizes.map((size) => size.name);
+  return names.map((name) => name.trim() && names.indexOf(name) === names.lastIndexOf(name) ? name : null);
 }

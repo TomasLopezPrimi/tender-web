@@ -13,7 +13,7 @@ function load(file, imports = {}) {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   });
   const exports = {};
-  runInNewContext(outputText, { exports, require: (name) => {
+  runInNewContext(outputText, { exports, URLSearchParams, Response, require: (name) => {
     assert.ok(name in imports, `Import inesperado: ${name}`);
     return imports[name];
   } });
@@ -78,4 +78,45 @@ assert.ok(!render(small, transferOffer, null).includes('cuotas sin interés'));
 assert.ok(!render(small, config(25, 20)).includes('El descuento por transferencia no aplica'));
 const page = readFileSync(resolve(import.meta.dirname, '../components/productos/product-client-page.tsx'), 'utf8');
 assert.ok(page.indexOf('<SizeSelector') < page.indexOf('<PriceBlock'));
+
+const SITE_URL = 'https://tender.com.ar';
+const offers = load('lib/product-offers.ts', {
+  '@/lib/product-dimensions': load('lib/product-dimensions.ts'),
+  '@/lib/pricing': pricing,
+  '@/lib/site': { SITE_URL, absoluteUrl: (path) => SITE_URL + path },
+});
+const product = { ...products.getMetadataBySku('tender-col-8h'), sizes: [
+  { ...small, largo_mm: 1100, ancho_mm: 800, link_pago: 'private-link' },
+  { ...large, largo_mm: 1500, ancho_mm: 800 },
+] };
+const variants = offers.getProductVariants(product, transferOffer);
+const group = offers.getProductJsonLd(product, variants);
+assert.equal(group['@type'], 'ProductGroup');
+assert.equal(group.hasVariant.length, 2);
+assert.notEqual(variants[0].sku, variants[1].sku);
+assert.equal(variants[0].offers['@type'], 'Offer');
+assert.equal(variants[0].offers.price, selected.cardPrice);
+assert.equal(variants[0].offers.priceCurrency, 'ARS');
+assert.equal(variants[0].image, SITE_URL + product.images[0]);
+assert.equal(variants[1].offers.url, `${SITE_URL}/producto/${product.sku}?medida=1500x800`);
+assert.equal(offers.getProductVariants(product, config(25, 20))[0].offers.price, globalOffer.cardPrice);
+assert.equal(offers.getProductVariants(product, config(100, 0)).length, 0);
+assert.equal(offers.getProductJsonLd(product, [variants[0]])['@type'], 'Product');
+assert.ok(!JSON.stringify(group).includes('private-link'));
+
+const catalog = { products: [product], pricingConfig: transferOffer, pricingAvailable: true };
+const feed = load('app/productos.tsv/route.ts', {
+  '@/lib/api/catalog': { getHydratedProducts: async () => catalog },
+  '@/lib/product-offers': offers,
+  '@/lib/products': products,
+});
+const tsv = await (await feed.GET()).text();
+const [header, first, second] = tsv.split('\n').map((row) => row.split('\t'));
+assert.equal(first.length, header.length);
+assert.equal(first[header.indexOf('price')], '871871.00 ARS');
+assert.equal(first[header.indexOf('image_link')], variants[0].image);
+assert.equal(second[header.indexOf('link')], variants[1].url);
+assert.ok(!tsv.includes('private-link'));
+catalog.pricingAvailable = false;
+assert.equal((await feed.GET()).status, 503);
 console.log('Precios por método, cuotas y selección de medida: OK');

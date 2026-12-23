@@ -30,6 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const productRoutes = baseProductMetadata.map((product) => ({
     url: `${baseUrl}/producto/${product.sku}`,
+    images: [`${baseUrl}${product.images[0]}`],
     changeFrequency: 'monthly' as const,
     priority: 0.9,
   }));
